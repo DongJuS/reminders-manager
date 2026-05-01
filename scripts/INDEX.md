@@ -31,6 +31,7 @@ Automation scripts for project scaffolding, validation, and maintenance. All scr
 - `./verify-config.json` — Defines the verification pipeline per sub-repo: which commands to run, in what order, with timeout per step
 - `./verify-report.sh` — Generates a verification report in docs/reviews/ from verify.sh output, linked to a role-based review
 - `./update-dashboard.sh` — Regenerates DASHBOARD.md at project root from all project sources (prd.json, sessions, timeline, reviews, decisions, health checks)
+- `./reminders.sh` — User-facing CLI entrypoint for Apple Reminders CRUD operations backed by the reminders-cli service
 
 ## Dependencies
 

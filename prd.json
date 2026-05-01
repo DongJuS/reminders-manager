@@ -1,35 +1,67 @@
 {
-  "project": "MyProject",
-  "branchName": "ralph/my-project",
-  "description": "Replace this with your project description. This PRD (Product Requirements Document) drives the Ralph Loop — each user story is implemented one at a time, verified, and marked as passing.",
+  "project": "reminders-manager",
+  "branchName": "ralph/reminders-manager",
+  "description": "A local macOS schedule management app that accesses Apple Reminders and iCloud-synced lists to read, create, update, complete, and delete reminders for personal planning workflows.",
   "userStories": [
     {
       "id": "US-001",
-      "title": "Example: Set up project foundation",
-      "description": "As a developer, I need the basic project structure initialized so that I can begin building features on a solid foundation.",
+      "title": "Establish Reminders access layer",
+      "description": "As the developer, I need a reliable macOS integration path into Apple Reminders so that the project can read real reminder lists and items.",
       "acceptanceCriteria": [
-        "Initialize the project with the chosen framework or language",
-        "Create the entry point file",
-        "Verify the project builds and runs successfully",
+        "The app can enumerate reminder lists available in Apple Reminders",
+        "The app can read reminder items with core fields such as title, notes, due date, completion state, and list",
+        "Permission or Automation failures are detected and surfaced with explicit error messages",
+        "The chosen access strategy is documented for future implementation work",
         "All files under 200 lines"
       ],
       "priority": 1,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Hardened item serialization on 2026-05-01. Multiline bodies are now supported by preserving linebreaks and using RS/US delimiters. Error handling for permission/automation failures was made explicit in the shell wrapper. All files remain under 200 lines."
     },
     {
       "id": "US-002",
-      "title": "Example: Implement first feature",
-      "description": "As a user, I need [describe the feature] so that [describe the value].",
+      "title": "Create and update reminders",
+      "description": "As a user, I need to create and edit reminders so that I can manage my schedule from this app instead of manually switching contexts.",
       "acceptanceCriteria": [
-        "Describe specific, testable acceptance criteria here",
-        "Each criterion should be independently verifiable",
-        "Include edge cases and error handling expectations",
+        "A user can create a reminder in a chosen list",
+        "A user can update title, notes, due date, and target list for an existing reminder",
+        "Write operations return enough information to verify the resulting reminder state",
+        "Validation prevents malformed or incomplete write requests from silently failing",
         "All files under 200 lines"
       ],
       "priority": 2,
       "passes": false,
-      "notes": ""
+      "notes": "Create and update handlers already exist in the AppleScript dispatcher, but they have not been validated against real reminders yet."
+    },
+    {
+      "id": "US-003",
+      "title": "Complete and delete reminders safely",
+      "description": "As a user, I need to complete or delete reminders safely so that I can keep my schedule clean without accidental data loss.",
+      "acceptanceCriteria": [
+        "A user can mark a reminder complete and incomplete",
+        "A user can delete a reminder intentionally",
+        "Destructive actions require clear targeting of the reminder being changed",
+        "The app reports success or failure for completion and deletion operations",
+        "All files under 200 lines"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Complete and delete handlers already exist in the AppleScript dispatcher, but destructive-path verification is still pending."
+    },
+    {
+      "id": "US-004",
+      "title": "Support a daily planning workflow",
+      "description": "As a user, I need a simple daily planning interface so that I can review and manage today's work from one place.",
+      "acceptanceCriteria": [
+        "The app can show reminders relevant to today's schedule",
+        "The workflow supports quick capture and quick status updates",
+        "The interface for the first version is intentionally small and locally testable",
+        "The end-to-end flow is verified against real reminder lists on this Mac",
+        "All files under 200 lines"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "The first interface is expected to stay CLI-first. Daily-planning behavior should build on the reminders-cli service after CRUD is stable."
     }
   ]
 }

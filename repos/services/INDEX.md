@@ -7,6 +7,7 @@ Business logic modules for the HarnessScaffold project. Each service is a self-c
 ## Files
 
 - `./example-service/` — reference implementation showing the standard service structure (entry point, handler, validator, types)
+- `./reminders-cli/` — Apple Reminders CRUD service implemented with AppleScript and exposed through a JSON-oriented CLI
 
 ## Dependencies
 

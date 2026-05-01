@@ -1,11 +1,11 @@
 #!/bin/bash
 # Ralph Wiggum - Long-running AI agent loop
-# Usage: ./ralph.sh [--tool amp|claude] [max_iterations]
+# Usage: ./ralph.sh [--tool amp|claude|codex|gemini] [max_iterations]
 
 set -e
 
 # Parse arguments
-TOOL="amp"  # Default to amp for backwards compatibility
+TOOL="codex"
 MAX_ITERATIONS=10
 
 while [[ $# -gt 0 ]]; do
@@ -29,11 +29,12 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Validate tool choice
-if [[ "$TOOL" != "amp" && "$TOOL" != "claude" ]]; then
-  echo "Error: Invalid tool '$TOOL'. Must be 'amp' or 'claude'."
+if [[ "$TOOL" != "amp" && "$TOOL" != "claude" && "$TOOL" != "codex" && "$TOOL" != "gemini" ]]; then
+  echo "Error: Invalid tool '$TOOL'. Must be 'amp', 'claude', 'codex', or 'gemini'."
   exit 1
 fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PRD_FILE="$SCRIPT_DIR/prd.json"
 PROGRESS_FILE="$SCRIPT_DIR/progress.txt"
 ARCHIVE_DIR="$SCRIPT_DIR/archive"
@@ -90,9 +91,16 @@ for i in $(seq 1 $MAX_ITERATIONS); do
   # Run the selected tool with the ralph prompt
   if [[ "$TOOL" == "amp" ]]; then
     OUTPUT=$(cat "$SCRIPT_DIR/prompt.md" | amp --dangerously-allow-all 2>&1 | tee /dev/stderr) || true
+  elif [[ "$TOOL" == "codex" ]]; then
+    OUTPUT=$(codex exec --full-auto -C "$SCRIPT_DIR" --add-dir "$PROJECT_ROOT" "$(cat "$SCRIPT_DIR/CLAUDE.md")" 2>&1) || true
+    printf '%s\n' "$OUTPUT"
+  elif [[ "$TOOL" == "gemini" ]]; then
+    OUTPUT=$(gemini --yolo --skip-trust -p "$(cat "$SCRIPT_DIR/CLAUDE.md")" 2>&1) || true
+    printf '%s\n' "$OUTPUT"
   else
-    # Claude Code: use --dangerously-skip-permissions for autonomous operation, --print for output
-    OUTPUT=$(claude --dangerously-skip-permissions --print < "$SCRIPT_DIR/CLAUDE.md" 2>&1 | tee /dev/stderr) || true
+    # Claude Code: pass the prompt as an argument and print after capture for sandbox compatibility.
+    OUTPUT=$(claude --dangerously-skip-permissions -p "$(cat "$SCRIPT_DIR/CLAUDE.md")" 2>&1) || true
+    printf '%s\n' "$OUTPUT"
   fi
   
   # Check for completion signal
