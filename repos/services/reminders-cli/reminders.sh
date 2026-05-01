@@ -69,7 +69,7 @@ COMMAND="${1:-}"
 [ -n "$COMMAND" ] || die "Usage: reminders.sh <lists|items|create|update|complete|delete> [options]"
 shift || true
 
-LIST_NAME=""
+LIST_NAME="__KEEP__"
 TITLE="__KEEP__"
 NOTES="__KEEP__"
 DUE_DATE="__KEEP__"
@@ -88,11 +88,12 @@ case "$COMMAND" in
     ;;
   items)
     raw=""
+    [ "$LIST_NAME" = "__KEEP__" ] && LIST_NAME=""
     if ! raw="$(run_script items "$LIST_NAME")"; then exit 1; fi
     records_to_json "$raw"
     ;;
   create)
-    [ -n "$LIST_NAME" ] || die "--list is required for create"
+    [ "$LIST_NAME" != "__KEEP__" ] && [ -n "$LIST_NAME" ] || die "--list is required for create"
     [ "$TITLE" != "__KEEP__" ] || die "--title is required for create"
     [ "$NOTES" = "__KEEP__" ] && NOTES=""
     [ "$DUE_DATE" = "__KEEP__" ] && DUE_DATE=""
@@ -103,7 +104,7 @@ case "$COMMAND" in
   update)
     [ -n "$REMINDER_ID" ] || die "--id is required for update"
     raw=""
-    if ! raw="$(run_script update "$REMINDER_ID" "$TITLE" "$NOTES" "$DUE_DATE" "$COMPLETED_VALUE")"; then exit 1; fi
+    if ! raw="$(run_script update "$REMINDER_ID" "$TITLE" "$NOTES" "$DUE_DATE" "$COMPLETED_VALUE" "$LIST_NAME")"; then exit 1; fi
     single_record_to_json "$raw"
     ;;
   complete)
