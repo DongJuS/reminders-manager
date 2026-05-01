@@ -1,0 +1,35 @@
+{
+  "project": "MyProject",
+  "branchName": "ralph/my-project",
+  "description": "Replace this with your project description. This PRD (Product Requirements Document) drives the Ralph Loop — each user story is implemented one at a time, verified, and marked as passing.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Example: Set up project foundation",
+      "description": "As a developer, I need the basic project structure initialized so that I can begin building features on a solid foundation.",
+      "acceptanceCriteria": [
+        "Initialize the project with the chosen framework or language",
+        "Create the entry point file",
+        "Verify the project builds and runs successfully",
+        "All files under 200 lines"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Example: Implement first feature",
+      "description": "As a user, I need [describe the feature] so that [describe the value].",
+      "acceptanceCriteria": [
+        "Describe specific, testable acceptance criteria here",
+        "Each criterion should be independently verifiable",
+        "Include edge cases and error handling expectations",
+        "All files under 200 lines"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}
