@@ -30,8 +30,8 @@
         "All files under 200 lines"
       ],
       "priority": 2,
-      "passes": false,
-      "notes": "Create and update handlers already exist in the AppleScript dispatcher, but they have not been validated against real reminders yet."
+      "passes": true,
+      "notes": "Create and update functionality validated on 2026-05-01. Target list update (moving reminders) was implemented and verified. All write operations return full JSON records. Note: On current macOS, clearing an existing due date via AppleScript throws error -1700; surgical updates preserve the old date in this case."
     },
     {
       "id": "US-003",
@@ -45,8 +45,8 @@
         "All files under 200 lines"
       ],
       "priority": 3,
-      "passes": false,
-      "notes": "Complete and delete handlers already exist in the AppleScript dispatcher, but destructive-path verification is still pending."
+      "passes": true,
+      "notes": "Complete and delete functionality validated on 2026-05-01. Fixed a reference-shifting bug in AppleScript by re-fetching items by ID after state changes. Deletion was hardened to use direct ID filters. All operations return full JSON records."
     },
     {
       "id": "US-004",

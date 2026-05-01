@@ -1,3 +1,19 @@
+## US-002: Create and Update Reminders (Completed)
+- Validated `create` with title, notes, and due dates.
+- Implemented and validated `move` (target list update) in `update`.
+- Verified JSON response for all write operations.
+- Optimized AppleScript line count (174 lines).
+- Documented macOS AppleScript limitation for clearing due dates.
+
+---
+## US-003: Complete and Delete Reminders (Completed)
+- Validated `complete` with both `true` and `false` values.
+- Hardened `delete` to use direct ID-based removal.
+- Fixed reference-shifting bug in AppleScript by re-fetching items by ID after modification.
+- Ensured all destructive operations return the affected record's JSON before/after state.
+- Verified error handling for missing reminder IDs.
+
+---
 ## Codebase Patterns
 - (Add reusable patterns here as you discover them during development)
 

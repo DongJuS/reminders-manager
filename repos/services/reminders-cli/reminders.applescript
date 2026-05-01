@@ -3,7 +3,7 @@ on run argv
   if actionName is "lists" then return my listNames()
   if actionName is "items" then return my listItems(item 2 of argv)
   if actionName is "create" then return my createItem(item 2 of argv, item 3 of argv, item 4 of argv, item 5 of argv)
-  if actionName is "update" then return my updateItem(item 2 of argv, item 3 of argv, item 4 of argv, item 5 of argv, item 6 of argv)
+  if actionName is "update" then return my updateItem(item 2 of argv, item 3 of argv, item 4 of argv, item 5 of argv, item 6 of argv, item 7 of argv)
   if actionName is "complete" then return my setCompleted(item 2 of argv, item 3 of argv)
   if actionName is "delete" then return my deleteItem(item 2 of argv)
   error "Unknown action: " & actionName
@@ -35,29 +35,44 @@ on createItem(listName, titleText, notesText, dueText)
     return my encodeReminder(newReminder, listName)
   end tell
 end createItem
-on updateItem(reminderId, titleText, notesText, dueText, completedText)
+on updateItem(reminderId, titleText, notesText, dueText, completedText, targetListName)
   set reminderRecord to my findReminderById(reminderId)
   tell application "Reminders"
+    set listName to name of container of reminderRecord
     if titleText is not "__KEEP__" then set name of reminderRecord to titleText
     if notesText is not "__KEEP__" then set body of reminderRecord to notesText
     if dueText is not "__KEEP__" then my applyDueDate(reminderRecord, dueText)
     if completedText is "true" then set completed of reminderRecord to true
     if completedText is "false" then set completed of reminderRecord to false
-    return my encodeReminder(reminderRecord, name of container of reminderRecord)
+
+    if targetListName is not "__KEEP__" and targetListName is not "" then
+      move (every reminder whose id is reminderId) to list targetListName
+      set listName to targetListName
+    end if
+
+    -- Re-fetch by ID to handle any reference shifting (due to moving or completion state change)
+    set reminderRecord to (first reminder of list listName whose id is reminderId)
+    return my encodeReminder(reminderRecord, listName)
   end tell
 end updateItem
+
 on setCompleted(reminderId, completedText)
   set reminderRecord to my findReminderById(reminderId)
   tell application "Reminders"
+    set listName to name of container of reminderRecord
     set completed of reminderRecord to (completedText is "true")
-    return my encodeReminder(reminderRecord, name of container of reminderRecord)
+
+    -- Re-fetch by ID because changing completed state can shift indices in the list
+    set updatedReminder to (first reminder of list listName whose id is reminderId)
+    return my encodeReminder(updatedReminder, listName)
   end tell
 end setCompleted
 on deleteItem(reminderId)
   set reminderRecord to my findReminderById(reminderId)
   tell application "Reminders"
-    set encoded to my encodeReminder(reminderRecord, name of container of reminderRecord)
-    delete reminderRecord
+    set listName to name of container of reminderRecord
+    set encoded to my encodeReminder(reminderRecord, listName)
+    delete (every reminder of list listName whose id is reminderId)
   end tell
   return encoded
 end deleteItem
@@ -149,33 +164,14 @@ on splitDueDate(dueText)
   set AppleScript's text item delimiters to ""
   return {item 1 of dateParts, item 2 of dateParts, item 3 of dateParts, item 1 of timeParts, item 2 of timeParts, item 3 of timeParts}
 end splitDueDate
-on monthNumber(monthValue)
-  if monthValue is January then return 1
-  if monthValue is February then return 2
-  if monthValue is March then return 3
-  if monthValue is April then return 4
-  if monthValue is May then return 5
-  if monthValue is June then return 6
-  if monthValue is July then return 7
-  if monthValue is August then return 8
-  if monthValue is September then return 9
-  if monthValue is October then return 10
-  if monthValue is November then return 11
-  return 12
+on monthNumber(m)
+  set ml to {January, February, March, April, May, June, July, August, September, October, November, December}
+  repeat with i from 1 to 12
+    if m is item i of ml then return i
+  end repeat
 end monthNumber
-on monthEnum(monthNumber)
-  if monthNumber is 1 then return January
-  if monthNumber is 2 then return February
-  if monthNumber is 3 then return March
-  if monthNumber is 4 then return April
-  if monthNumber is 5 then return May
-  if monthNumber is 6 then return June
-  if monthNumber is 7 then return July
-  if monthNumber is 8 then return August
-  if monthNumber is 9 then return September
-  if monthNumber is 10 then return October
-  if monthNumber is 11 then return November
-  return December
+on monthEnum(n)
+  return item n of {January, February, March, April, May, June, July, August, September, October, November, December}
 end monthEnum
 on pad2(rawNumber)
   if rawNumber < 10 then return "0" & rawNumber
